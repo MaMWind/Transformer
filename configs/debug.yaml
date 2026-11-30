@@ -19,3 +19,4 @@ train:
 wandb:
   project: Transformer
   name: debug-run
+  entity: mauricewind-universit-t-des-saarlandes-saarland-university
