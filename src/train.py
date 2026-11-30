@@ -159,9 +159,14 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
             f"Loss: {average_loss:.4f}"
         )
 
-        best_val = validate(model, cfg, device, best_val, label=f"Epoch [{epoch + 1}/{cfg['num_epochs']}]")
-        wandb.log({"epoch": epoch, "train/loss": average_loss})
-        wandb.log({"epoch": epoch, "val/loss": best_val})
+        best_val, val_loss = validate(model, cfg, device, best_val, label=f"Epoch [{epoch + 1}/{cfg['num_epochs']}]")
+        wandb.log({
+            "epoch": epoch,
+            "train/loss": average_loss,
+            "val/loss": val_loss,
+            "val/best_loss": best_val,
+        })
+
 
         save_checkpoint(checkpoint_path, model, optimizer, epoch + 1, 0, 0.0)
     return True
@@ -219,5 +224,6 @@ def validate(model, cfg, device, best_val, label):
         best_path = default_best_path(cfg)
         save_best_model(best_path, model)
         print(f"New best validation loss, model saved to {best_path}")
-    return best_val
+    return best_val, val_loss
+        
     
