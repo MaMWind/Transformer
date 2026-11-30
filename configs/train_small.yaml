@@ -16,4 +16,4 @@ train:
 
 wandb:
   project: Transformer
-  name: train-run
+  name: train-small-run
