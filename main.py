@@ -40,7 +40,6 @@ def main():
         wandb.init(
                     project=cfg["wandb"]["project"],
                     name=cfg["wandb"]["name"],
-                    entity=cfg["wandb"].get("entity", None),
                     config=cfg,
                 )
         finished = train(model,cfg["train"], device, resume=True)

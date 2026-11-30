@@ -17,4 +17,3 @@ train:
 wandb:
   project: Transformer
   name: train-small-run
-  entity: mauricewind-universit-t-des-saarlandes-saarland-university
