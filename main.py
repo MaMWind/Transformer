@@ -26,21 +26,23 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--config", required=True)
     parser.add_argument("--resume", action="store_true", help="continue from checkpoints/last.pt if it exists")
+    parser.add_argument("--parameters", type=bool, default=False)
     args = parser.parse_args()
 
     cfg = load_config(args.config)
-    wandb.init(
-            project=cfg["wandb"]["project"],
-            name=cfg["wandb"]["name"],
-            config=cfg,
-        )
 
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = build_model(cfg["model"]).to(device)
     print(f"Model parameters: {model.count_parameters()}")
-
-    finished = train(model,cfg["train"], device, resume=True)
+    finished = False
+    if not args.parameters:
+        wandb.init(
+                    project=cfg["wandb"]["project"],
+                    name=cfg["wandb"]["name"],
+                    config=cfg,
+                )
+        finished = train(model,cfg["train"], device, resume=True)
     wandb.finish()
     if finished: 
         torch.save(model.state_dict(), "model.pth")

@@ -1,0 +1,19 @@
+model:
+  emb_dim: 768
+  hidden_dim: 1344
+  n_heads: 4
+  n_layers: 4
+  context_length: 1024
+  vocab_size: 1500
+
+train:
+  lr: 0.001
+  batch_size: 32
+  num_epochs: 10
+  max_iter: -1
+  context_length: 1024
+  run_name: train
+
+wandb:
+  project: Transformer
+  name: train-run
