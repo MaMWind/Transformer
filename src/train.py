@@ -100,6 +100,11 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
 
 
     for epoch in range(start_epoch, cfg["num_epochs"]):
+
+        resuming_this_epoch = (epoch == start_epoch and start_it > 0)
+        total_loss = start_loss if resuming_this_epoch else 0.0
+        it = start_it if resuming_this_epoch else 0
+
         train_dataset = TinyStoriesDataset(
             "data/train.npy",
             cfg["context_length"],
@@ -113,11 +118,6 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
             train_dataset,
             batch_size = cfg["batch_size"]
         )
-
-        resuming_this_epoch = (epoch == start_epoch and start_it > 0)
-        total_loss = start_loss if resuming_this_epoch else 0.0
-        it = start_it if resuming_this_epoch else 0
-
 
         print(epoch)
         model.train()
