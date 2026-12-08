@@ -91,6 +91,7 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
             )
         else:
             print(f"No checkpoint at {checkpoint_path}, starting from scratch.")
+    resuming_this_epoch = (epoch == start_epoch and start_it > 0)
     it = start_it if resuming_this_epoch else 0
     save_every = cfg.get("save_every", 500) # batches between automatic checkpoints
     pause = PauseRequest()
