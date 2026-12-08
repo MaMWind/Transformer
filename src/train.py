@@ -91,29 +91,28 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
             )
         else:
             print(f"No checkpoint at {checkpoint_path}, starting from scratch.")
-    resuming_this_epoch = (epoch == start_epoch and start_it > 0)
-    it = start_it if resuming_this_epoch else 0
+    
     save_every = cfg.get("save_every", 500) # batches between automatic checkpoints
     pause = PauseRequest()
 
     if not os.path.isfile("data/train.npy"):
         prepare_dataset()
 
-    train_dataset = TinyStoriesDataset(
-        "data/train.npy",
-        cfg["context_length"],
-        samples_per_epoch= cfg.get("samples_per_epoch"),
-        seed=cfg.get("seed", 0),
-        epoch=start_epoch,
-        start_sample=it * cfg["batch_size"],
-    )
-
-    train_loader = DataLoader(
-        train_dataset,
-        batch_size = cfg["batch_size"]
-    )
 
     for epoch in range(start_epoch, cfg["num_epochs"]):
+        train_dataset = TinyStoriesDataset(
+            "data/train.npy",
+            cfg["context_length"],
+            samples_per_epoch= cfg.get("samples_per_epoch"),
+            seed=cfg.get("seed", 0),
+            epoch=epoch,
+            start_sample=it * cfg["batch_size"],
+        )
+
+        train_loader = DataLoader(
+            train_dataset,
+            batch_size = cfg["batch_size"]
+        )
 
         resuming_this_epoch = (epoch == start_epoch and start_it > 0)
         total_loss = start_loss if resuming_this_epoch else 0.0
