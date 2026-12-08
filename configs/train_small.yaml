@@ -7,7 +7,9 @@ model:
   vocab_size: 1500
 
 train:
-  lr: 0.001
+  lr: 0.0006
+  min_lr_ration: 0.1
+  warmup_iters: 500
   batch_size: 32
   num_epochs: 10
   max_iter: -1
