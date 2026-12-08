@@ -103,7 +103,7 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
         cfg["context_length"],
         samples_per_epoch= cfg.get("samples_per_epoch"),
         seed=cfg.get("seed", 0),
-        epoch=epoch,
+        epoch=start_epoch,
         start_sample=it * cfg["batch_size"],
     )
 
@@ -111,6 +111,7 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
         train_dataset,
         batch_size = cfg["batch_size"]
     )
+
     for epoch in range(start_epoch, cfg["num_epochs"]):
 
         resuming_this_epoch = (epoch == start_epoch and start_it > 0)
