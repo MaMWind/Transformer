@@ -98,25 +98,25 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
     if not os.path.isfile("data/train.npy"):
         prepare_dataset()
 
+    train_dataset = TinyStoriesDataset(
+        "data/train.npy",
+        cfg["context_length"],
+        samples_per_epoch= cfg.get("samples_per_epoch"),
+        seed=cfg.get("seed", 0),
+        epoch=epoch,
+        start_sample=it * cfg["batch_size"],
+    )
+
+    train_loader = DataLoader(
+        train_dataset,
+        batch_size = cfg["batch_size"]
+    )
     for epoch in range(start_epoch, cfg["num_epochs"]):
 
         resuming_this_epoch = (epoch == start_epoch and start_it > 0)
         total_loss = start_loss if resuming_this_epoch else 0.0
         it = start_it if resuming_this_epoch else 0
 
-        train_dataset = TinyStoriesDataset(
-            "data/train.npy",
-            cfg["context_length"],
-            samples_per_epoch= cfg.get("samples_per_epoch"),
-            seed=cfg.get("seed", 0),
-            epoch=epoch,
-            start_sample=it * cfg["batch_size"],
-        )
-
-        train_loader = DataLoader(
-            train_dataset,
-            batch_size = cfg["batch_size"]
-        )
 
         print(epoch)
         model.train()
@@ -125,6 +125,10 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
             print(it)
             if cfg["max_iter"] > 0 and it >= cfg["max_iter"]:
                 break
+
+            lr = get_lr(it, cfg)
+            for g in optimizer.param_groups:
+                g["lr"] = lr
 
             x,y = x.to(device), y.to(device)
 
@@ -225,5 +229,15 @@ def validate(model, cfg, device, best_val, label):
         save_best_model(best_path, model)
         print(f"New best validation loss, model saved to {best_path}")
     return best_val, val_loss
+
+def get_lr(it, cfg):
+    min_lr = cfg["lr"] * cfg["min_lr_ration"]
+    if it < cfg["warmup_iters"]:
+        return cfg["lr"] * (it + 1) / cfg["warmup_iters"]
+    if it >= cfg["max_iter"]:
+        return min_lr
+
+    progress = (it - cfg["warmup_iters"]) / max (1, cfg["max_iter"] - cfg["warmup_iters"])
+    return min_lr + 0.5 * (1 + math.cos(math.pi * progress)) * (cfg["lr"] - min_lr)
         
     
