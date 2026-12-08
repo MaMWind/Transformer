@@ -119,11 +119,9 @@ def train(model, cfg, device, checkpoint_path=None, resume=False):
             batch_size = cfg["batch_size"]
         )
 
-        print(epoch)
         model.train()
 
         for x,y in train_loader:
-            print(it)
             if cfg["max_iter"] > 0 and it >= cfg["max_iter"]:
                 break
 
